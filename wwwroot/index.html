@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <title>AI Voice Assistant</title>
+    <!-- CSS Version: 4.6 - Removed Debug Outlines -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -199,6 +200,26 @@
         color: #ffffff;
       }
 
+      /* Compact button style */
+      .material-button.compact-button {
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 12px;
+        gap: 4px;
+        flex: 1;
+      }
+
+      /* Icon-only button style */
+      .material-button.icon-only-button {
+        padding: 6px;
+        border-radius: 12px;
+        gap: 0;
+        min-width: auto;
+        width: 36px;
+        height: 36px;
+        justify-content: center;
+      }
+
       .material-input {
         background: rgba(255, 255, 255, 0.9);
         border: 2px solid var(--md-sys-color-outline-variant);
@@ -250,23 +271,169 @@
         left: 32px;
       }
 
-      /* Main Layout */
+      /* Main Layout - Text/Speech Mode (Default) */
       .main-container {
         display: flex;
+        flex-direction: row;
         height: 100vh;
         padding: 20px;
         gap: 20px;
         box-sizing: border-box;
-        transition: all 0.3s ease;
       }
 
-      .main-container.video-mode {
-        display: grid;
-        grid-template-columns: 1fr 250px 250px;
-        grid-template-rows: auto 1fr;
-        gap: 20px;
+      /* ====================================================================
+         DESKTOP LAYOUT - Grid (min-width: 1101px)
+         ==================================================================== */
+      @media screen and (min-width: 1101px) {
+        .main-container.video-mode {
+          display: grid !important;
+          grid-template-columns: 1fr 250px 250px !important;
+          grid-template-rows: auto 1fr !important;
+          grid-template-areas:
+            "video volume startstop"
+            "video chat chat" !important;
+          gap: 20px !important;
+          height: 100vh !important;
+          padding: 20px !important;
+          overflow: hidden !important;
+          box-sizing: border-box !important;
+        }
+
+        /* Desktop: Use CSS Grid 'contents' to distribute children to grid cells */
+        .main-container.video-mode .right-panel {
+          display: contents !important;
+        }
+
+        /* Widget 1: Start/Stop Controls */
+        .main-container.video-mode #talkingControls {
+          grid-area: startstop !important;
+          width: 250px !important;
+          height: fit-content !important;
+        }
+
+        /* Widget 2: Volume Controls */
+        .main-container.video-mode #volumeControls {
+          grid-area: volume !important;
+          width: 250px !important;
+          height: fit-content !important;
+        }
+
+        /* Widget 3: Video Window */
+        .main-container.video-mode .video-window {
+          display: flex !important;
+          grid-area: video !important;
+          flex-direction: column !important;
+          width: auto !important;
+          height: auto !important;
+          min-height: 0 !important;
+          flex: unset !important;
+        }
+
+        .main-container.video-mode .video-container {
+          aspect-ratio: unset !important;
+        }
+
+        /* Widget 4: Chat */
+        .main-container.video-mode .left-panel {
+          grid-area: chat !important;
+          min-height: 0 !important;
+          height: 100% !important;
+          max-height: 100% !important;
+          overflow: hidden !important;
+          flex: unset !important;
+        }
+
+        .main-container.video-mode .chat-window {
+          overflow-y: auto !important;
+        }
       }
 
+      /* ====================================================================
+         MOBILE LAYOUT - Flexbox (max-width: 1100px)
+         Layout: [Video (3:2 ratio)]
+                 [Volume | Start/Stop]
+                 [Chat (remaining space)]
+         ==================================================================== */
+      @media screen and (max-width: 1100px) {
+        /* Main container: flexbox column layout */
+        .main-container.video-mode {
+          display: flex !important;
+          flex-direction: column !important;
+          grid-template-areas: none !important;
+          grid-template-columns: none !important;
+          grid-template-rows: none !important;
+          gap: 20px !important;
+          height: 100vh !important;
+          padding: 20px !important;
+          overflow: hidden !important;
+          box-sizing: border-box !important;
+        }
+
+        /* Widget 3: Video Window - Top, 3:2 aspect ratio */
+        .main-container.video-mode .video-window {
+          order: 1 !important;
+          grid-area: unset !important;
+          display: flex !important;
+          flex-direction: column !important;
+          width: 100% !important;
+          height: auto !important;
+          min-height: 0 !important;
+          max-height: none !important;
+          flex: 0 0 auto !important;
+        }
+
+        .main-container.video-mode .video-container {
+          aspect-ratio: 3 / 2 !important;
+          width: 100% !important;
+          height: auto !important;
+        }
+
+        /* Right Panel: Row of controls */
+        .main-container.video-mode .right-panel {
+          order: 2 !important;
+          grid-area: unset !important;
+          display: flex !important;
+          flex-direction: row !important;
+          width: 100% !important;
+          gap: 20px !important;
+          flex: 0 0 auto !important;
+        }
+
+        /* Widget 2: Volume Controls - Left side of controls row */
+        .main-container.video-mode #volumeControls {
+          grid-area: unset !important;
+          flex: 1 !important;
+          width: auto !important;
+          height: fit-content !important;
+        }
+
+        /* Widget 1: Start/Stop Controls - Right side of controls row */
+        .main-container.video-mode #talkingControls {
+          grid-area: unset !important;
+          flex: 1 !important;
+          width: auto !important;
+          height: fit-content !important;
+        }
+
+        /* Widget 4: Chat - Bottom, fills remaining space */
+        .main-container.video-mode .left-panel {
+          order: 3 !important;
+          grid-area: unset !important;
+          width: 100% !important;
+          height: auto !important;
+          max-height: none !important;
+          flex: 1 1 0 !important;
+          min-height: 0 !important;
+          overflow: hidden !important;
+        }
+
+        .main-container.video-mode .chat-window {
+          overflow-y: auto !important;
+          max-height: 100% !important;
+        }
+      }
+
+      /* Widget 4: Chat Panel */
       .left-panel {
         flex: 1;
         display: flex;
@@ -276,18 +443,11 @@
         border-radius: 28px;
         box-shadow: var(--md-elevation-2);
         border: 1px solid rgba(255, 255, 255, 0.3);
-        padding: 24px;
+        padding: 16px;
         transition: all 0.3s ease;
       }
 
-      .main-container.video-mode .left-panel {
-        grid-column: 2 / 4;
-        grid-row: 2;
-        min-height: 0;
-        height: 100%;
-        max-height: 100%;
-      }
-
+      /* Container for control widgets (Volume + Start/Stop) */
       .right-panel {
         width: 250px;
         display: flex;
@@ -296,46 +456,47 @@
         transition: all 0.3s ease;
       }
 
-      .main-container.video-mode .right-panel {
-        grid-column: 2 / 4;
-        grid-row: 1;
-        width: auto;
-        display: contents;
-      }
-
       .chat-window {
         flex: 1;
         background: var(--md-sys-color-surface-variant);
         border-radius: 16px;
-        padding: 20px;
+        padding: 12px;
         overflow-y: auto;
-        margin-bottom: 20px;
+        margin-bottom: 12px;
         min-height: 0;
       }
 
       .input-section {
-        padding: 20px;
+        padding: 12px;
         background: rgba(255, 255, 255, 0.1);
         border-radius: 16px;
         border-top: 1px solid rgba(255, 255, 255, 0.2);
       }
 
+      /* Base styling for control widgets */
       .control-buttons {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 20px;
+        gap: 0;
+        padding: 12px 14px;
         background: rgba(255, 255, 255, 0.95);
         backdrop-filter: blur(20px);
-        border-radius: 20px;
+        border-radius: 16px;
         box-shadow: var(--md-elevation-1);
       }
 
       .control-buttons button {
-        width: 100%;
         justify-content: center;
       }
 
+      /* Make both widgets same height */
+      #volumeControls,
+      #talkingControls {
+        min-height: 108px;
+        max-height: 108px;
+      }
+
+      /* Widget 3: Video Window - Base styles */
       .video-window {
         background: rgba(255, 255, 255, 0.95);
         backdrop-filter: blur(20px);
@@ -345,39 +506,14 @@
         display: none;
       }
 
-      .main-container.video-mode .video-window {
-        display: flex;
-        grid-column: 1;
-        grid-row: 1 / 3;
-        flex-direction: column;
-        width: auto;
-        min-height: 0;
-        flex: 1;
-      }
-
-      .main-container.video-mode .control-buttons {
-        height: fit-content;
-        width: 250px;
-      }
-
-      .main-container.video-mode #volumeControls {
-        grid-column: 2;
-        grid-row: 1;
-      }
-
-      .main-container.video-mode #talkingControls {
-        grid-column: 3;
-        grid-row: 1;
-      }
-
       .session-mode-toggle {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 16px;
+        gap: 8px;
+        padding: 10px 12px;
         background: rgba(255, 255, 255, 0.1);
-        border-radius: 16px;
-        margin: 12px 0;
+        border-radius: 12px;
+        margin: 0;
       }
 
       .settings-modal {
@@ -418,61 +554,69 @@
 
       /* Chat Styles */
       .chat-bubble {
-        margin-bottom: 16px;
+        margin-bottom: 8px;
         animation: slideInUp 0.3s ease;
         max-width: 80%;
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
       }
 
       .chat-bubble.user {
         margin-left: auto;
         margin-right: 0;
+        flex-direction: row-reverse;
       }
 
       .chat-bubble.assistant {
         margin-right: auto;
         margin-left: 0;
+        flex-direction: row;
       }
 
       .chat-bubble-content {
         background: var(--md-sys-color-bubble-content);
         color: var(--md-sys-color-bubble-content-text);
-        padding: 16px 20px;
-        border-radius: 24px 24px 8px 24px;
+        padding: 10px 14px;
+        border-radius: 18px 18px 6px 18px;
         box-shadow: var(--md-elevation-1);
         word-wrap: break-word;
-        font-size: 14px;
-        line-height: 1.5;
+        font-size: 13px;
+        line-height: 1.4;
+        flex: 1;
       }
 
       .chat-bubble.user .chat-bubble-content {
         background: var(--md-sys-color-bubble-user);
         color: var(--md-sys-color-bubble-user-text);
-        border-radius: 24px 24px 24px 8px;
+        border-radius: 18px 18px 18px 6px;
       }
 
       .chat-timestamp {
-        font-size: 11px;
+        font-size: 9px;
         color: var(--md-sys-color-outline);
-        margin-top: 4px;
         font-weight: 400;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding-bottom: 2px;
       }
 
       .audio-level {
         width: 100%;
-        height: 8px;
+        height: 6px;
         background: var(--md-sys-color-surface-variant);
-        border-radius: 4px;
+        border-radius: 3px;
         overflow: hidden;
         position: relative;
-        margin: 16px 0;
+        margin: 0;
       }
-      
+
       .audio-level-bar {
         height: 100%;
         background: linear-gradient(90deg, var(--md-sys-color-success), #ffa726, var(--md-sys-color-error));
         width: 0%;
         transition: width 0.1s ease;
-        border-radius: 4px;
+        border-radius: 3px;
       }
 
       .status-indicator {
@@ -490,6 +634,11 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
+        background: #6b7280;
+        flex-shrink: 0;
+      }
+
+      .status-dot.active {
         background: var(--md-sys-color-success);
       }
 
@@ -576,67 +725,42 @@
         font-size: 20px;
       }
 
+      /* Text/Speech Mode - Mobile responsive */
       @media (max-width: 768px) {
         .main-container {
           flex-direction: column;
           height: auto;
           min-height: 100vh;
         }
-        
-        .main-container.video-mode {
-          display: flex;
-          flex-direction: column;
-        }
-        
-        .main-container.video-mode .left-panel {
-          grid-column: unset;
-          grid-row: unset;
-          order: 2;
-        }
-        
+
         .right-panel {
           width: 100%;
-          order: -1;
-        }
-        
-        .main-container.video-mode .right-panel {
-          grid-column: unset;
-          grid-row: unset;
-          display: flex;
-          flex-direction: column;
-          order: 1;
-        }
-        
-        .main-container.video-mode .video-window {
-          grid-column: unset;
-          grid-row: unset;
-          order: 3;
-        }
-        
-        .main-container.video-mode #volumeControls,
-        .main-container.video-mode #talkingControls {
-          grid-column: unset;
         }
       }
+
     </style>
   </head>
 
   <body>
     <div class="main-container" id="mainContainer">
-      <!-- Left Panel: Chat Window -->
+      <!-- ========================================
+           WIDGET 4: CHAT PANEL
+           Desktop: Spans columns 2-3, row 2
+           Mobile: Order 3 (bottom)
+           ======================================== -->
       <div class="left-panel">
         <!-- Header -->
-        <div class="flex justify-between items-center mb-6">
+        <div class="flex justify-between items-center mb-3">
           <div class="text-center flex-1">
-            <h1 class="text-2xl font-medium" style="color: var(--md-sys-color-on-surface-variant);">AI Video Agent</h1>
+            <h1 class="text-lg font-medium" style="color: var(--md-sys-color-on-surface-variant);">AI Video Agent</h1>
           </div>
           <div class="flex gap-2 ml-4">
-            <button id="newSessionBtn" class="material-button secondary" style="min-width: auto; padding: 8px 16px; font-size: 12px;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+            <button id="newSessionBtn" class="material-button secondary" style="min-width: auto; padding: 6px 12px; font-size: 11px;">
+              <span class="material-symbols-outlined" style="font-size: 14px;">add</span>
               New Session
             </button>
-            <button id="mcpResetBtn" class="material-button secondary" style="min-width: auto; padding: 8px 16px; font-size: 12px;">
-              <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
+            <button id="mcpResetBtn" class="material-button secondary" style="min-width: auto; padding: 6px 12px; font-size: 11px;">
+              <span class="material-symbols-outlined" style="font-size: 14px;">refresh</span>
               MCP Reset
             </button>
           </div>
@@ -651,11 +775,11 @@
         
         <!-- Input Section -->
         <div class="input-section">
-          <div class="flex gap-3 mb-2">
+          <div class="flex gap-3">
             <input
               id="taskInput"
               type="text"
-              placeholder="Type your message (supports **bold**, *italic*, `code`, [links](url), etc.) - Press Enter to send"
+              placeholder="Type your message - Press Enter to send"
               class="material-input flex-1"
               title="Supports Markdown formatting: **bold**, *italic*, `code`, [links](url), # headers, lists, and HTML tags"
             />
@@ -664,68 +788,78 @@
               Ask AI
             </button>
           </div>
-          <div class="text-xs" style="color: var(--md-sys-color-outline); padding: 0 4px;">
-            <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;">info</span>
-            Supports HTML & Markdown: <strong>**bold**</strong>, <em>*italic*</em>, <code>`code`</code>, headers, lists, links, tables • Press <kbd>Enter</kbd> to send
-          </div>
         </div>
       </div>
-      
-      <!-- Right Panel: Controls and Video -->
-      <div class="right-panel" id="rightPanel">
-        <!-- Control Buttons (First in text mode) -->
-        <div class="control-buttons" id="talkingControls">
-          <button id="startTalkingBtn" class="material-button success">
-            <span class="material-symbols-outlined">mic</span>
-            Start Talking
-          </button>
-          <button id="stopTalkingBtn" class="material-button error" disabled>
-            <span class="material-symbols-outlined">mic_off</span>
-            Stop Talking
-          </button>
-          
-          <!-- Mode Toggle -->
-          <div class="session-mode-toggle">
-            <span style="color: var(--md-sys-color-on-surface-variant); font-size: 12px;">Text/Speech</span>
-            <button id="sessionModeToggle" class="toggle-switch" aria-label="Toggle between text/speech and video mode"></button>
-            <span style="color: var(--md-sys-color-on-surface-variant); font-size: 12px;">Video</span>
-          </div>
-          
-          <button id="settingsBtn" class="material-button secondary">
-            <span class="material-symbols-outlined">settings</span>
-            Settings
-          </button>
+
+      <!-- ========================================
+           WIDGET 3: VIDEO WINDOW
+           Desktop: Column 1, rows 1-2 (full height)
+           Mobile: Order 1 (top)
+           ======================================== -->
+      <div class="video-window" id="videoWindow">
+        <div class="video-container">
+          <video id="mediaElement" autoplay muted></video>
         </div>
-        
-        <!-- Voice Activity Status (Always Visible) -->
+      </div>
+
+      <!-- Right Panel Container: Houses control widgets -->
+      <div class="right-panel" id="rightPanel">
+        <!-- ========================================
+             WIDGET 2: VOLUME CONTROLS
+             Desktop: Column 2, row 1
+             Mobile: Order 2, left side (flex: 1)
+             ======================================== -->
         <div class="control-buttons" id="volumeControls">
           <!-- Volume Threshold -->
-          <div style="margin-bottom: 16px;">
-            <label style="color: var(--md-sys-color-on-surface-variant); font-weight: 500; font-size: 12px; display: block; margin-bottom: 4px;">Volume Threshold</label>
-            <input type="range" id="volumeThreshold" min="0" max="100" value="15" style="width: 100%;">
-            <div style="font-size: 11px; color: var(--md-sys-color-outline); text-align: center; margin-top: 2px;" id="volumeThresholdValue">15</div>
+          <div style="margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label style="color: var(--md-sys-color-on-surface-variant); font-weight: 500; font-size: 11px;">Volume Threshold</label>
+              <div style="font-size: 10px; color: var(--md-sys-color-outline);" id="volumeThresholdValue">15</div>
+            </div>
+            <input type="range" id="volumeThreshold" min="0" max="100" value="15" style="width: 100%; height: 4px;">
           </div>
-          
-          <!-- Audio Level -->
-          <div style="margin-bottom: 16px;">
-            <label style="color: var(--md-sys-color-on-surface-variant); font-weight: 500; font-size: 12px; display: block; margin-bottom: 4px;">Audio Level</label>
+
+          <!-- Audio Level with Status Dot -->
+          <div style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="status-dot" id="vadStatusDot"></div>
+                <label style="color: var(--md-sys-color-on-surface-variant); font-weight: 500; font-size: 11px;">Audio Level</label>
+              </div>
+              <div style="font-size: 10px; color: var(--md-sys-color-outline);" id="audioLevelText">0%</div>
+            </div>
             <div class="audio-level">
               <div class="audio-level-bar" id="audioLevelBar"></div>
             </div>
-            <div style="font-size: 11px; color: var(--md-sys-color-outline); text-align: center; margin-top: 4px;" id="audioLevelText">Audio Level: 0%</div>
-          </div>
-          
-          <!-- VAD Status -->
-          <div class="status-indicator" id="vadStatus" style="width: 100%; justify-content: center; margin-bottom: 8px;">
-            <div class="status-dot"></div>
-            Voice detection will start with session
           </div>
         </div>
-        
-        <!-- Video Window (hidden by default) -->
-        <div class="video-window" id="videoWindow">
-          <div class="video-container">
-            <video id="mediaElement" autoplay muted></video>
+
+        <!-- ========================================
+             WIDGET 1: START/STOP CONTROLS
+             Desktop: Column 3, row 1
+             Mobile: Order 2, right side (flex: 1)
+             ======================================== -->
+        <div class="control-buttons" id="talkingControls">
+          <!-- Start/Stop/Settings Row -->
+          <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+            <button id="startTalkingBtn" class="material-button success compact-button">
+              <span class="material-symbols-outlined" style="font-size: 18px;">mic</span>
+              Start
+            </button>
+            <button id="stopTalkingBtn" class="material-button error compact-button" disabled>
+              <span class="material-symbols-outlined" style="font-size: 18px;">mic_off</span>
+              Stop
+            </button>
+            <button id="settingsBtn" class="material-button secondary icon-only-button">
+              <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+            </button>
+          </div>
+
+          <!-- Mode Toggle -->
+          <div class="session-mode-toggle" style="margin: 0;">
+            <span style="color: var(--md-sys-color-on-surface-variant); font-size: 11px;">Text/Speech</span>
+            <button id="sessionModeToggle" class="toggle-switch" aria-label="Toggle between text/speech and video mode"></button>
+            <span style="color: var(--md-sys-color-on-surface-variant); font-size: 11px;">Video</span>
           </div>
         </div>
       </div>
@@ -850,9 +984,16 @@
 
       // VAD Helper Functions
       function updateVADStatus(message) {
-        const vadStatus = document.getElementById("vadStatus");
-        if (vadStatus) {
-          vadStatus.innerHTML = `<div class="status-dot"></div>${message}`;
+        const vadStatusDot = document.getElementById("vadStatusDot");
+        if (vadStatusDot) {
+          // Update dot color based on status
+          vadStatusDot.classList.remove('active', 'recording');
+          if (message.includes('Listening') || message.includes('listening')) {
+            vadStatusDot.classList.add('active');
+          } else if (message.includes('Recording') || message.includes('recording')) {
+            vadStatusDot.classList.add('recording');
+          }
+          // Dot stays gray (default) for stopped/idle states
         }
       }
 
@@ -949,7 +1090,7 @@
           
           // Update visual feedback
           audioLevelBar.style.width = volumePercent + '%';
-          audioLevelText.textContent = `Audio Level: ${volumePercent}%`;
+          audioLevelText.textContent = `${volumePercent}%`;
           
           const threshold = parseInt(volumeThreshold.value);
           const silenceDurationMs = parseInt(silenceDuration.value);
@@ -1213,7 +1354,7 @@
           
           updateVADStatus('Voice detection stopped');
           audioLevelBar.style.width = '0%';
-          audioLevelText.textContent = 'Audio Level: 0%';
+          audioLevelText.textContent = '0%';
           
           console.log('Voice activity detection stopped');
         }
@@ -1657,6 +1798,7 @@
         }
       });
 
+      
       // Initialize UI
       document.addEventListener('DOMContentLoaded', () => {
         updateVideoVisibility();
