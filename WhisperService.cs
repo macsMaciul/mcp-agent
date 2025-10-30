@@ -22,7 +22,8 @@ public class WhisperService
         var transcriptId = "unknown";
         var apiKey = _config["Whisper:ApiKey"] ?? "";
         var endpoint = _config["Whisper:Endpoint"] ?? "https://api.openai.com/v1/";
-        var model = _config["Whisper:Model"] ?? "whisper-1";
+        //var model = _config["Whisper:Model"] ?? "whisper-1";
+        var model = _config["Whisper:Model"] ?? "gpt-4o-transcribe";
 
         try
         {
@@ -89,7 +90,8 @@ public class WhisperService
                 content.Add(new StringContent(model), "model");
                 content.Add(new StringContent("en"), "language");
                 content.Add(new StringContent("json"), "response_format");
-                content.Add(new StringContent("0.0"), "temperature");
+                content.Add(new StringContent("0.9"), "temperature");
+                content.Add(new StringContent("The sentence may be cut off, do not make up words to fill in the rest of the sentence."), "prompt");
 
                 // Make the API call
                 var response = await httpClient.PostAsync("audio/transcriptions", content);
